@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Письмо Деду Морозу</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Marck Script / Caveat for cozy letter feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Fonts */
+        .font-display { font-family: 'Cormorant Garamond', Georgia, serif; }
+        .font-handwriting { font-family: 'Caveat', cursive; }
+        .font-sans-ui { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        /* Cozy Night Sky Background */
+        body {
+            background: radial-gradient(ellipse at top, #1b2d4f 0%, #0f1b33 50%, #080f1f 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Snow & Confetti Canvas */
+        #snowCanvas, #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #snowCanvas { z-index: 1; }
+        #confettiCanvas { z-index: 50; }
+
+        /* Glowing Parchment Card */
+        .parchment-card {
+            background: linear-gradient(145deg, #fffdf7 0%, #faf3e0 55%, #f3e6c8 100%);
+            box-shadow:
+                0 0 0 1px rgba(217, 179, 108, 0.45),
+                0 20px 60px -15px rgba(0, 0, 0, 0.65),
+                0 0 45px rgba(255, 224, 150, 0.16),
+                inset 0 0 40px rgba(212, 175, 55, 0.08);
+            position: relative;
+        }
+
+        /* Subtle paper inner border */
+        .parchment-inner {
+            border: 1.5px solid rgba(184, 142, 68, 0.35);
+            box-shadow: inset 0 0 0 3px rgba(255, 253, 247, 0.6), inset 0 0 0 4px rgba(184, 142, 68, 0.18);
+        }
+
+        /* Garland Lights Animation */
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1.15); }
+            50% { opacity: 0.55; transform: scale(0.92); filter: brightness(0.85); }
+        }
+        .bulb {
+            animation: twinkle 2.4s infinite ease-in-out;
+        }
+        .bulb:nth-child(2n) { animation-delay: 0.6s; }
+        .bulb:nth-child(3n) { animation-delay: 1.2s; }
+        .bulb:nth-child(4n) { animation-delay: 1.8s; }
+
+        /* Toast notification transition */
+        #toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+            pointer-events: auto;
+        }
+        #toast.hide {
+            opacity: 0;
+            transform: translate(-50%, 14px);
+            pointer-events: none;
+        }
+
+        /* Textarea styling inside parchment */
+        .letter-textarea {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1.5px dashed rgba(184, 142, 68, 0.65);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .letter-textarea:focus {
+            outline: none;
+            border-color: #b4822a;
+            box-shadow: 0 0 0 3px rgba(217, 179, 108, 0.22);
+        }
+
+        /* Subtle wax seal pulse on hover */
+        .wax-seal {
+            background: radial-gradient(circle at 30% 30%, #e04f4f, #a61c1c 65%, #750f0f 100%);
+            box-shadow: 0 6px 16px rgba(130, 18, 18, 0.45), inset 0 2px 4px rgba(255, 200, 200, 0.35);
+        }
+    </style>
+</head>
+<body class="font-sans-ui text-slate-100 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Falling Snow Canvas -->
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+    <!-- Confetti / Fireworks Canvas -->
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+    <!-- Festive Garland at the top -->
+    <header class="relative z-10 w-full overflow-hidden pt-2 pb-1">
+        <div class="mx-auto max-w-4xl px-2">
+            <!-- Garland Wire & Bulbs (SVG) -->
+            <svg viewBox="0 0 800 54" class="w-full h-10 sm:h-12 md:h-14" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+                <!-- Curved wire -->
+                <path d="M -20 8 Q 100 42 200 12 T 400 12 T 600 12 T 820 8" fill="none" stroke="#2c3e50" stroke-width="2.5" opacity="0.85"/>
+                <!-- Warm glowing bulbs -->
+                <g class="bulb">
+                    <circle cx="40" cy="21" r="10" fill="#ffd97d" opacity="0.22"/>
+                    <circle cx="40" cy="21" r="5" fill="#ffe69a"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="105" cy="27" r="10" fill="#ff9e80" opacity="0.22"/>
+                    <circle cx="105" cy="27" r="5" fill="#ffb399"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="170" cy="19" r="10" fill="#fff4d1" opacity="0.24"/>
+                    <circle cx="170" cy="19" r="5" fill="#fff8e1"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="240" cy="20" r="10" fill="#ffd97d" opacity="0.22"/>
+                    <circle cx="240" cy="20" r="5" fill="#ffe69a"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="315" cy="26" r="10" fill="#90e0ef" opacity="0.2"/>
+                    <circle cx="315" cy="26" r="5" fill="#caf0f8"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="390" cy="14" r="10" fill="#fff4d1" opacity="0.24"/>
+                    <circle cx="390" cy="14" r="5" fill="#fff8e1"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="465" cy="21" r="10" fill="#ffd97d" opacity="0.22"/>
+                    <circle cx="465" cy="21" r="5" fill="#ffe69a"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="535" cy="26" r="10" fill="#ff9e80" opacity="0.22"/>
+                    <circle cx="535" cy="26" r="5" fill="#ffb399"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="605" cy="14" r="10" fill="#fff4d1" opacity="0.24"/>
+                    <circle cx="605" cy="14" r="5" fill="#fff8e1"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="680" cy="22" r="10" fill="#ffd97d" opacity="0.22"/>
+                    <circle cx="680" cy="22" r="5" fill="#ffe69a"/>
+                </g>
+                <g class="bulb">
+                    <circle cx="750" cy="21" r="10" fill="#90e0ef" opacity="0.2"/>
+                    <circle cx="750" cy="21" r="5" fill="#caf0f8"/>
+                </g>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="relative z-10 mx-auto flex min-h-[calc(100vh-80px)] max-w-3xl flex-col items-center justify-center px-4 pb-12 pt-2 sm:px-6">
+
+        <!-- Top Controls: Snow Toggle -->
+        <div class="mb-4 flex w-full justify-end">
+            <button id="toggleSnowBtn" type="button"
+                class="inline-flex items-center gap-2 rounded-full border border-amber-200/30 bg-slate-900/50 px-3.5 py-2 text-xs font-medium text-amber-100 backdrop-blur-md transition hover:border-amber-200/60 hover:bg-slate-800/70 active:scale-95 sm:text-sm"
+                aria-pressed="true">
+                <span id="snowIcon" aria-hidden="true">❄️</span>
+                <span id="snowLabel">Выключить снег</span>
+            </button>
+        </div>
+
+        <!-- Title Section -->
+        <div class="mb-6 text-center sm:mb-8">
+            <p class="mb-2 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-4 py-1 text-xs font-medium uppercase tracking-widest text-amber-200 sm:text-sm">
+                <span>✨</span> Новогоднее пожелание <span>✨</span>
+            </p>
+            <h1 class="font-display text-4xl font-bold tracking-wide text-amber-50 drop-shadow-[0_2px_12px_rgba(255,220,140,0.35)] sm:text-5xl md:text-6xl">
+                Письмо Деду Морозу
+            </h1>
+        </div>
+
+        <!-- Letter Card (Parchment) -->
+        <section class="parchment-card w-full rounded-3xl p-3 sm:p-5 text-slate-800">
+            <!-- Decorative corner pine branches (SVG) -->
+            <svg class="pointer-events-none absolute -left-2 -top-2 h-14 w-14 text-emerald-800/80 sm:h-20 sm:w-20" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <path d="M12 88 C 20 55, 42 28, 86 14" stroke="#1e4d3b" stroke-width="3" stroke-linecap="round"/>
+                <path d="M22 68 L 10 56 M28 58 L 14 44 M38 48 L 24 32 M50 38 L 36 22 M62 28 L 52 14 M22 68 L 36 74 M30 56 L 46 62 M40 46 L 56 50 M52 36 L 68 38" stroke="#2d6a4f" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="32" cy="40" r="3.5" fill="#c1121f"/>
+                <circle cx="40" cy="34" r="3" fill="#c1121f"/>
+                <circle cx="37" cy="45" r="2.8" fill="#a4161a"/>
+            </svg>
+            <svg class="pointer-events-none absolute -right-2 -top-2 h-14 w-14 scale-x-[-1] text-emerald-800/80 sm:h-20 sm:w-20" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <path d="M12 88 C 20 55, 42 28, 86 14" stroke="#1e4d3b" stroke-width="3" stroke-linecap="round"/>
+                <path d="M22 68 L 10 56 M28 58 L 14 44 M38 48 L 24 32 M50 38 L 36 22 M62 28 L 52 14 M22 68 L 36 74 M30 56 L 46 62 M40 46 L 56 50 M52 36 L 68 38" stroke="#2d6a4f" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="32" cy="40" r="3.5" fill="#c1121f"/>
+                <circle cx="40" cy="34" r="3" fill="#c1121f"/>
+            </svg>
+
+            <!-- Inner frame -->
+            <div class="parchment-inner relative rounded-2xl px-5 py-7 sm:px-10 sm:py-10">
+                <!-- Decorative Top Snowflake Divider -->
+                <div class="mb-5 flex items-center justify-center gap-3 text-amber-700/60" aria-hidden="true">
+                    <span class="h-px w-12 bg-amber-700/30 sm:w-20"></span>
+                    <span class="text-lg">❄</span>
+                    <span class="h-px w-12 bg-amber-700/30 sm:w-20"></span>
+                </div>
+
+                <!-- View Mode -->
+                <div id="viewMode">
+                    <p id="letterTextDisplay" class="font-handwriting whitespace-pre-wrap text-2xl leading-relaxed text-slate-800 sm:text-3xl sm:leading-[1.55]"></p>
+
+                    <div class="mt-8 flex flex-col items-end justify-between gap-4 border-t border-amber-700/20 pt-5 sm:flex-row sm:items-center">
+                        <!-- Wax Seal Stamp -->
+                        <div class="flex items-center gap-3">
+                            <div class="wax-seal flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-amber-100" aria-hidden="true">
+                                <span class="text-lg">★</span>
+                            </div>
+                            <div class="text-xs leading-tight text-amber-900/70">
+                                <div class="font-semibold uppercase tracking-wider">Северный полюс</div>
+                                <div>Официально одобрено</div>
+                            </div>
+                        </div>
+                        <p id="letterSignatureDisplay" class="font-handwriting text-right text-2xl font-bold text-amber-900 sm:text-3xl"></p>
+                    </div>
+                </div>
+
+                <!-- Edit Mode (Hidden by default) -->
+                <div id="editMode" class="hidden space-y-4">
+                    <div>
+                        <label for="letterTextarea" class="mb-1.5 block text-sm font-semibold text-amber-900">
+                            Текст письма
+                        </label>
+                        <textarea id="letterTextarea" rows="7"
+                            class="letter-textarea font-handwriting w-full rounded-xl p-4 text-xl leading-relaxed text-slate-800 sm:text-2xl"></textarea>
+                    </div>
+                    <div>
+                        <label for="signatureInput" class="mb-1.5 block text-sm font-semibold text-amber-900">
+                            Подпись внизу
+                        </label>
+                        <input id="signatureInput" type="text"
+                            class="letter-textarea font-handwriting w-full rounded-xl px-4 py-2.5 text-xl text-slate-800 sm:text-2xl" />
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                        <button id="cancelEditBtn" type="button"
+                            class="rounded-xl border border-amber-800/30 bg-white/70 px-4 py-2.5 text-sm font-medium text-amber-950 transition hover:bg-white active:scale-95">
+                            Отмена
+                        </button>
+                        <button id="saveEditBtn" type="button"
+                            class="rounded-xl bg-amber-700 px-5 py-2.5 text-sm font-semibold text-amber-50 shadow-md transition hover:bg-amber-800 active:scale-95">
+                            💾 Сохранить текст
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="mt-7 w-full space-y-3" aria-label="Действия с письмом">
+            <!-- Primary Row -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button id="shareBtn" type="button"
+                    class="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 px-5 py-3.5 text-sm font-bold text-slate-900 shadow-[0_8px_25px_rgba(251,191,36,0.35)] transition hover:brightness-105 active:scale-[0.98] sm:text-base">
+                    <span aria-hidden="true">🎅</span>
+                    <span>Отправить Деду Морозу (Поделиться)</span>
+                </button>
+
+                <button id="createLinkBtn" type="button"
+                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-amber-200/40 bg-slate-800/75 px-5 py-3.5 text-sm font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-200/70 hover:bg-slate-800 active:scale-[0.98] sm:text-base">
+                    <span aria-hidden="true">🔗</span>
+                    <span>Создать ссылку на это письмо</span>
+                </button>
+            </div>
+
+            <!-- Secondary Row -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <button id="copyTextBtn" type="button"
+                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-500/40 bg-slate-900/55 px-5 py-3 text-sm font-medium text-slate-100 backdrop-blur-md transition hover:border-amber-200/50 hover:bg-slate-800/75 active:scale-[0.98]">
+                    <span aria-hidden="true">📋</span>
+                    <span>Скопировать текст</span>
+                </button>
+
+                <button id="editBtn" type="button"
+                    class="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-500/40 bg-slate-900/55 px-5 py-3 text-sm font-medium text-slate-100 backdrop-blur-md transition hover:border-amber-200/50 hover:bg-slate-800/75 active:scale-[0.98]">
+                    <span aria-hidden="true">✏️</span>
+                    <span>Редактировать текст</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Helpful Hint -->
+        <p class="mt-6 max-w-xl text-center text-xs leading-relaxed text-slate-300/75 sm:text-sm">
+            Нажми «Создать ссылку на это письмо» и отправь её родителям — когда они откроют ссылку, увидят именно твой текст и праздничный снегопад.
+        </p>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite"
+        class="hide fixed bottom-6 left-1/2 z-50 flex max-w-[92vw] items-center gap-2 rounded-full border border-amber-300/40 bg-slate-900/95 px-5 py-3 text-sm font-medium text-amber-100 shadow-2xl backdrop-blur-md">
+        <span id="toastIcon" aria-hidden="true">✅</span>
+        <span id="toastMessage">Скопировано!</span>
+    </div>
+
+    <script>
+        (function () {
+            // Default letter content requested by the user
+            const DEFAULT_TEXT = "Здравствуй, Дедушка Мороз! Я в этом году вел себя хорошо, честно старался, работал и учился (ну, почти всегда без косяков). Знаю, что ты сейчас далеко и олени до меня не долетят, чтобы вручить подарок лично, так что не парься с доставкой и упаковкой. Самый лучший подарок для меня в этом году — это небольшой новогодний перевод на карту. А я уж сам найду, на что полезное или приятное его пустить.";
+            const DEFAULT_SIGNATURE = "С наступающим Новым годом!";
+
+            // State
+            let currentText = DEFAULT_TEXT;
+            let currentSignature = DEFAULT_SIGNATURE;
+            let snowEnabled = true;
+
+            // DOM Elements
+            const letterTextDisplay = document.getElementById("letterTextDisplay");
+            const letterSignatureDisplay = document.getElementById("letterSignatureDisplay");
+            const viewMode = document.getElementById("viewMode");
+            const editMode = document.getElementById("editMode");
+            const letterTextarea = document.getElementById("letterTextarea");
+            const signatureInput = document.getElementById("signatureInput");
+
+            const editBtn = document.getElementById("editBtn");
+            const saveEditBtn = document.getElementById("saveEditBtn");
+            const cancelEditBtn = document.getElementById("cancelEditBtn");
+            const copyTextBtn = document.getElementById("copyTextBtn");
+            const createLinkBtn = document.getElementById("createLinkBtn");
+            const shareBtn = document.getElementById("shareBtn");
+            const toggleSnowBtn = document.getElementById("toggleSnowBtn");
+            const snowLabel = document.getElementById("snowLabel");
+
+            const toast = document.getElementById("toast");
+            const toastIcon = document.getElementById("toastIcon");
+            const toastMessage = document.getElementById("toastMessage");
+            let toastTimer = null;
+
+            // UTF-8 safe Base64 helpers for URL hash
+            function encodePayload(obj) {
+                const json = JSON.stringify(obj);
+                const bytes = new TextEncoder().encode(json);
+                let binary = "";
+                for (let i = 0; i < bytes.length; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            }
+
+            function decodePayload(encoded) {
+                let base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+                while (base64.length % 4) {
+                    base64 += "=";
+                }
+                const binary = atob(base64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const json = new TextDecoder().decode(bytes);
+                return JSON.parse(json);
+            }
+
+            // Load letter from URL hash if present
+            function loadFromUrl() {
+                try {
+                    const hash = window.location.hash;
+                    if (hash && hash.startsWith("#letter=")) {
+                        const encoded = hash.slice("#letter=".length);
+                        const data = decodePayload(encoded);
+                        if (data && typeof data.t === "string") {
+                            currentText = data.t;
+                        }
+                        if (data && typeof data.s === "string") {
+                            currentSignature = data.s;
+                        }
+                    }
+                } catch (err) {
+                    console.warn("Не удалось прочитать письмо из ссылки:", err);
+                }
+            }
+
+            function buildShareUrl() {
+                const encoded = encodePayload({ t: currentText, s: currentSignature });
+                const base = window.location.href.split("#")[0];
+                return `${base}#letter=${encoded}`;
+            }
+
+            function renderLetter() {
+                letterTextDisplay.textContent = currentText;
+                letterSignatureDisplay.textContent = currentSignature;
+            }
+
+            function showToast(message, icon = "✅") {
+                toastIcon.textContent = icon;
+                toastMessage.textContent = message;
+                toast.classList.remove("hide");
+                toast.classList.add("show");
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove("show");
+                    toast.classList.add("hide");
+                }, 2600);
+            }
+
+            // Safe clipboard copy compatible with iframes
+            function copyToClipboard(text) {
+                return new Promise((resolve) => {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => {
+                            resolve(fallbackCopy(text));
+                        });
+                    } else {
+                        resolve(fallbackCopy(text));
+                    }
+                });
+            }
+
+            function fallbackCopy(text) {
+                try {
+                    const temp = document.createElement("textarea");
+                    temp.value = text;
+                    temp.style.position = "fixed";
+                    temp.style.left = "-9999px";
+                    document.body.appendChild(temp);
+                    temp.select();
+                    const ok = document.execCommand("copy");
+                    document.body.removeChild(temp);
+                    return ok;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            // Edit Mode Handlers
+            editBtn.addEventListener("click", () => {
+                letterTextarea.value = currentText;
+                signatureInput.value = currentSignature;
+                viewMode.classList.add("hidden");
+                editMode.classList.remove("hidden");
+                letterTextarea.focus();
+            });
+
+            cancelEditBtn.addEventListener("click", () => {
+                editMode.classList.add("hidden");
+                viewMode.classList.remove("hidden");
+            });
+
+            saveEditBtn.addEventListener("click", () => {
+                const newText = letterTextarea.value.trim();
+                const newSig = signatureInput.value.trim();
+                currentText = newText || DEFAULT_TEXT;
+                currentSignature = newSig || DEFAULT_SIGNATURE;
+                renderLetter();
+
+                // Update URL hash silently so refreshing preserves edits
+                try {
+                    const encoded = encodePayload({ t: currentText, s: currentSignature });
+                    history.replaceState(null, "", `#letter=${encoded}`);
+                } catch (e) {}
+
+                editMode.classList.add("hidden");
+                viewMode.classList.remove("hidden");
+                showToast("Текст сохранён!", "💾");
+            });
+
+            // Copy Text Handler
+            copyTextBtn.addEventListener("click", async () => {
+                const fullText = `${currentText}\n\n${currentSignature}`;
+                const ok = await copyToClipboard(fullText);
+                showToast(ok ? "Скопировано!" : "Не удалось скопировать", ok ? "📋" : "⚠️");
+            });
+
+            // Create Link Handler
+            createLinkBtn.addEventListener("click", async () => {
+                const url = buildShareUrl();
+                try {
+                    history.replaceState(null, "", url.slice(url.indexOf("#")));
+                } catch (e) {}
+                const ok = await copyToClipboard(url);
+                showToast(ok ? "Ссылка скопирована! Можно отправлять родителям" : "Не удалось скопировать ссылку", ok ? "🔗" : "⚠️");
+            });
+
+            // Share Handler (Web Share API + Confetti + Fallback)
+            shareBtn.addEventListener("click", async () => {
+                launchConfetti();
+                const url = buildShareUrl();
+                try {
+                    history.replaceState(null, "", url.slice(url.indexOf("#")));
+                } catch (e) {}
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: "Письмо Деду Морозу",
+                            text: `${currentText}\n\n${currentSignature}`,
+                            url: url
+                        });
+                        showToast("Письмо отправлено!", "🎉");
+                        return;
+                    } catch (err) {
+                        if (err && err.name === "AbortError") {
+                            return; // User cancelled share dialog
+                        }
+                    }
+                }
+                const ok = await copyToClipboard(url);
+                showToast(ok ? "Ссылка скопирована для отправки!" : "Скопируй ссылку из адресной строки", ok ? "🎉" : "⚠️");
+            });
+
+            // Toggle Snow
+            toggleSnowBtn.addEventListener("click", () => {
+                snowEnabled = !snowEnabled;
+                toggleSnowBtn.setAttribute("aria-pressed", String(snowEnabled));
+                snowLabel.textContent = snowEnabled ? "Выключить снег" : "Включить снег";
+                if (!snowEnabled) {
+                    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                }
+            });
+
+            // --- Snow Canvas ---
+            const snowCanvas = document.getElementById("snowCanvas");
+            const snowCtx = snowCanvas.getContext("2d");
+            let snowflakes = [];
+
+            function resizeCanvases() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                snowCanvas.width = w;
+                snowCanvas.height = h;
+                confettiCanvas.width = w;
+                confettiCanvas.height = h;
+                initSnowflakes();
+            }
+
+            function initSnowflakes() {
+                const count = Math.min(90, Math.floor(window.innerWidth / 16));
+                snowflakes = [];
+                for (let i = 0; i < count; i++) {
+                    snowflakes.push({
+                        x: Math.random() * snowCanvas.width,
+                        y: Math.random() * snowCanvas.height,
+                        r: Math.random() * 2.8 + 1,
+                        speedY: Math.random() * 1.1 + 0.35,
+                        speedX: Math.random() * 0.5 - 0.25,
+                        opacity: Math.random() * 0.65 + 0.25,
+                        wobble: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function drawSnow() {
+                if (snowEnabled) {
+                    snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                    for (let i = 0; i < snowflakes.length; i++) {
+                        const f = snowflakes[i];
+                        f.wobble += 0.015;
+                        f.y += f.speedY;
+                        f.x += f.speedX + Math.sin(f.wobble) * 0.35;
+
+                        if (f.y > snowCanvas.height + 5) {
+                            f.y = -5;
+                            f.x = Math.random() * snowCanvas.width;
+                        }
+                        if (f.x > snowCanvas.width + 5) f.x = -5;
+                        if (f.x < -5) f.x = snowCanvas.width + 5;
+
+                        snowCtx.beginPath();
+                        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        snowCtx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+                        snowCtx.fill();
+                    }
+                }
+                requestAnimationFrame(drawSnow);
+            }
+
+            // --- Confetti Canvas ---
+            const confettiCanvas = document.getElementById("confettiCanvas");
+            const confettiCtx = confettiCanvas.getContext("2d");
+            let particles = [];
+            let confettiAnimating = false;
+            const confettiColors = ["#ffd166", "#ffe8a3", "#ef476f", "#06d6a0", "#ffffff", "#f4a261"];
+
+            function launchConfetti() {
+                const originX = confettiCanvas.width / 2;
+                const originY = confettiCanvas.height * 0.65;
+                for (let i = 0; i < 95; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 8 + 3;
+                    particles.push({
+                        x: originX,
+                        y: originY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 4,
+                        size: Math.random() * 7 + 4,
+                        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                        rotation: Math.random() * Math.PI,
+                        rotationSpeed: (Math.random() - 0.5) * 0.2,
+                        life: 1,
+                        decay: Math.random() * 0.012 + 0.008
+                    });
+                }
+                if (!confettiAnimating) {
+                    confettiAnimating = true;
+                    requestAnimationFrame(drawConfetti);
+                }
+            }
+
+            function drawConfetti() {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.2; // gravity
+                    p.vx *= 0.99;
+                    p.rotation += p.rotationSpeed;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    confettiCtx.save();
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate(p.rotation);
+                    confettiCtx.globalAlpha = Math.max(0, p.life);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    confettiCtx.restore();
+                }
+
+                if (particles.length > 0) {
+                    requestAnimationFrame(drawConfetti);
+                } else {
+                    confettiAnimating = false;
+                    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                }
+            }
+
+            // Initialize on load
+            window.addEventListener("resize", resizeCanvases);
+            window.onload = function () {
+                loadFromUrl();
+                renderLetter();
+                resizeCanvases();
+                drawSnow();
+            };
+        })();
+    </script>
+</body>
+</html>
