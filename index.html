@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Письмо Деду Морозу</title>
+    <title>Письмо Деду Морозу — сделано Андреем</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Marck Script / Caveat for cozy letter feel -->
@@ -296,6 +296,11 @@
         <p class="mt-6 max-w-xl text-center text-xs leading-relaxed text-slate-300/75 sm:text-sm">
             Нажми «Создать ссылку на это письмо» и отправь её родителям — когда они откроют ссылку, увидят именно твой текст и праздничный снегопад.
         </p>
+
+        <!-- Author Credit -->
+        <footer class="mt-4 text-center text-xs text-amber-200/70">
+            Сделан сайт Андреем
+        </footer>
     </main>
 
     <!-- Toast Notification -->
@@ -307,16 +312,13 @@
 
     <script>
         (function () {
-            // Default letter content requested by the user
             const DEFAULT_TEXT = "Здравствуй, Дедушка Мороз! Я в этом году вел себя хорошо, честно старался, работал и учился (ну, почти всегда без косяков). Знаю, что ты сейчас далеко и олени до меня не долетят, чтобы вручить подарок лично, так что не парься с доставкой и упаковкой. Самый лучший подарок для меня в этом году — это небольшой новогодний перевод на карту. А я уж сам найду, на что полезное или приятное его пустить.";
             const DEFAULT_SIGNATURE = "С наступающим Новым годом!";
 
-            // State
             let currentText = DEFAULT_TEXT;
             let currentSignature = DEFAULT_SIGNATURE;
             let snowEnabled = true;
 
-            // DOM Elements
             const letterTextDisplay = document.getElementById("letterTextDisplay");
             const letterSignatureDisplay = document.getElementById("letterSignatureDisplay");
             const viewMode = document.getElementById("viewMode");
@@ -338,7 +340,6 @@
             const toastMessage = document.getElementById("toastMessage");
             let toastTimer = null;
 
-            // UTF-8 safe Base64 helpers for URL hash
             function encodePayload(obj) {
                 const json = JSON.stringify(obj);
                 const bytes = new TextEncoder().encode(json);
@@ -363,7 +364,6 @@
                 return JSON.parse(json);
             }
 
-            // Load letter from URL hash if present
             function loadFromUrl() {
                 try {
                     const hash = window.location.hash;
@@ -405,7 +405,6 @@
                 }, 2600);
             }
 
-            // Safe clipboard copy compatible with iframes
             function copyToClipboard(text) {
                 return new Promise((resolve) => {
                     if (navigator.clipboard && window.isSecureContext) {
@@ -434,7 +433,6 @@
                 }
             }
 
-            // Edit Mode Handlers
             editBtn.addEventListener("click", () => {
                 letterTextarea.value = currentText;
                 signatureInput.value = currentSignature;
@@ -455,7 +453,6 @@
                 currentSignature = newSig || DEFAULT_SIGNATURE;
                 renderLetter();
 
-                // Update URL hash silently so refreshing preserves edits
                 try {
                     const encoded = encodePayload({ t: currentText, s: currentSignature });
                     history.replaceState(null, "", `#letter=${encoded}`);
@@ -466,14 +463,12 @@
                 showToast("Текст сохранён!", "💾");
             });
 
-            // Copy Text Handler
             copyTextBtn.addEventListener("click", async () => {
                 const fullText = `${currentText}\n\n${currentSignature}`;
                 const ok = await copyToClipboard(fullText);
                 showToast(ok ? "Скопировано!" : "Не удалось скопировать", ok ? "📋" : "⚠️");
             });
 
-            // Create Link Handler
             createLinkBtn.addEventListener("click", async () => {
                 const url = buildShareUrl();
                 try {
@@ -483,7 +478,6 @@
                 showToast(ok ? "Ссылка скопирована! Можно отправлять родителям" : "Не удалось скопировать ссылку", ok ? "🔗" : "⚠️");
             });
 
-            // Share Handler (Web Share API + Confetti + Fallback)
             shareBtn.addEventListener("click", async () => {
                 launchConfetti();
                 const url = buildShareUrl();
@@ -502,7 +496,7 @@
                         return;
                     } catch (err) {
                         if (err && err.name === "AbortError") {
-                            return; // User cancelled share dialog
+                            return;
                         }
                     }
                 }
@@ -510,7 +504,6 @@
                 showToast(ok ? "Ссылка скопирована для отправки!" : "Скопируй ссылку из адресной строки", ok ? "🎉" : "⚠️");
             });
 
-            // Toggle Snow
             toggleSnowBtn.addEventListener("click", () => {
                 snowEnabled = !snowEnabled;
                 toggleSnowBtn.setAttribute("aria-pressed", String(snowEnabled));
@@ -520,7 +513,6 @@
                 }
             });
 
-            // --- Snow Canvas ---
             const snowCanvas = document.getElementById("snowCanvas");
             const snowCtx = snowCanvas.getContext("2d");
             let snowflakes = [];
@@ -576,7 +568,6 @@
                 requestAnimationFrame(drawSnow);
             }
 
-            // --- Confetti Canvas ---
             const confettiCanvas = document.getElementById("confettiCanvas");
             const confettiCtx = confettiCanvas.getContext("2d");
             let particles = [];
@@ -614,7 +605,7 @@
                     const p = particles[i];
                     p.x += p.vx;
                     p.y += p.vy;
-                    p.vy += 0.2; // gravity
+                    p.vy += 0.2;
                     p.vx *= 0.99;
                     p.rotation += p.rotationSpeed;
                     p.life -= p.decay;
@@ -641,7 +632,6 @@
                 }
             }
 
-            // Initialize on load
             window.addEventListener("resize", resizeCanvases);
             window.onload = function () {
                 loadFromUrl();
